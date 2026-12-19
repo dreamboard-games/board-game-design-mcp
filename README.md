@@ -9,10 +9,10 @@
 
 <p align="center">
   <a href="https://dreamboard.games/mcp">
-    <img src="assets/dreamboard-mcp-demo.gif" width="960" alt="Screen recording: one prompt in Claude creates six illustrated creature cards in Dreamboard Studio in 2 minutes 28 seconds, previews them in the chat, exports a print-and-play PDF with crop marks and card backs, and plays the cards on a browser playtest table." />
+    <img src="assets/dreamboard-mcp-demo.gif" width="960" alt="Screen recording: one prompt in Claude creates six illustrated creature cards in Dreamboard Studio in 2 minutes 28 seconds and previews them in the chat. The film then shows the cards with their layout tidied in one follow-up, a print-and-play PDF with crop marks and card backs, and a browser playtest table." />
   </a>
   <br />
-  <sub>One prompt in Claude, recorded live and sped up. Six finished cards in 2 min 28 s.</sub>
+  <sub>One prompt in Claude, recorded live and sped up. Six playable cards in 2 min 28 s, layout tidied in one follow-up.</sub>
 </p>
 
 - **Remote endpoint:** `https://api.dreamboard.games/mcp` (Streamable HTTP, OAuth 2.0 with PKCE; no local server or API key)
