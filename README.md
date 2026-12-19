@@ -63,7 +63,7 @@ claude mcp add --transport http dreamboard https://api.dreamboard.games/mcp
 
 ### ChatGPT
 
-Find **Dreamboard** in the [ChatGPT Apps directory](https://chatgpt.com/apps) and connect your Dreamboard account. Setup guide: [dreamboard.games/connect/chatgpt](https://dreamboard.games/connect/chatgpt)
+Install the [Dreamboard plugin in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6afd8861b9d48191bc70002a782615f1) and sign in to your Dreamboard account. Setup guide (including manual MCP connection): [dreamboard.games/connect/chatgpt](https://dreamboard.games/connect/chatgpt)
 
 <details>
 <summary><strong>Cursor</strong></summary>
@@ -175,6 +175,16 @@ The PDF has crop marks and matching backs, ready for a home printer.
 Free Play opens the table in a browser with nothing to install. Players deal, draw and play cards by hand and apply the rules themselves. To have the rules enforced by code, see [Customise](#how-is-free-play-different-from-customise).
 
 <img src="assets/playtest.jpg" width="720" alt="Dreamboard Free Play table in the browser: a deck and discard pile in the centre, creature cards on Player 1's battlefield row and a hand of cards at the bottom." />
+
+### Code-enforced rules (Customise)
+
+When a prototype is ready for enforced rules, confirm **Customise** to build the game as TypeScript with [`@dreamboard-games/sdk`](https://github.com/dreamboard-games/dreamboard-sdk). Coding clients such as Claude Code and Codex can enforce legal moves, turn order, scoring and bots, covered by Vitest reducer tests.
+
+[**Play Overtrick in your browser**](https://dreamboard.games/games/overtrick) (solo against bots, no sign-in) — a trick-taking and deck-building game designed in Dreamboard Studio and built with Customise.
+
+<a href="https://dreamboard.games/games/overtrick">
+  <img src="assets/overtrick-customise.webp" width="720" alt="Overtrick running in Dreamboard with code-enforced rules: Round 2/6, Trick 2/8, Led spades, Trump spades, bid trackers for four seats, bot opponents and legal-play prompts." />
+</a>
 
 ### More starting prompts
 
