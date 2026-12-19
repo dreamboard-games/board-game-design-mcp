@@ -1,11 +1,13 @@
 # Dreamboard Studio: Board Game & Card Game Design MCP Server
 
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-games.dreamboard%2Fstudio-B85F43)](https://registry.modelcontextprotocol.io/v0.1/servers?search=games.dreamboard/studio)
-[![Remote MCP](https://img.shields.io/badge/remote-Streamable_HTTP_%2B_OAuth-332E2A)](#quickstart)
+[![Dreamboard connector quality and health on Glama](https://glama.ai/mcp/connectors/games.dreamboard/studio/badges/score.svg)](https://glama.ai/mcp/connectors/games.dreamboard/studio)
 [![Works with](https://img.shields.io/badge/works_with-Claude_%7C_ChatGPT_%7C_Claude_Code_%7C_Cursor-332E2A)](#quickstart)
 [![License: MIT](https://img.shields.io/badge/license-MIT-332E2A)](LICENSE)
 
-**Dreamboard Studio is a hosted MCP server that lets AI assistants design board games and card games.** Connect Claude, ChatGPT, Claude Code, Cursor or another MCP client, describe your game, and the assistant creates editable cards with artwork in Dreamboard Studio, previews them in the chat, exports a print-and-play PDF and opens a browser playtest table.
+**Turn a game idea into an editable deck.** Dreamboard Studio's hosted MCP server lets you design cards with your AI assistant, preview them in chat, then print a PDF or playtest with friends in a browser.
+
+**[Try Dreamboard on Glama](https://glama.ai/mcp/connectors/games.dreamboard/studio)** · [Connect your own MCP client](#quickstart)
 
 <p align="center">
   <a href="https://dreamboard.games/mcp">
@@ -26,6 +28,16 @@
 ## Quickstart
 
 Every client connects to the same hosted endpoint, `https://api.dreamboard.games/mcp`. Sign in to Dreamboard in the browser when your client asks.
+
+### Glama
+
+1. Open the [Dreamboard connector](https://glama.ai/mcp/connectors/games.dreamboard/studio) and choose **Try in Browser**.
+2. In MCP Inspector, select **Authenticate** and sign in to Dreamboard.
+3. Under **Tools**, run `list_templates` with no arguments (`{}`). You'll see starter games, card counts and example cards. This reads the public catalog without opening or changing your projects.
+
+Try this prompt in a connected chat.
+
+> Show me two Dreamboard templates for a card game. Compare their card counts and suggest one rule I could change in each. Let me pick one before creating a project.
 
 ### Claude (claude.ai and Claude Desktop)
 
@@ -131,8 +143,6 @@ Add to `~/.gemini/config/mcp_config.json`:
 ```
 
 </details>
-
-To check the connection, ask: *Which saved Dreamboard projects can I work on?*
 
 ---
 
