@@ -142,6 +142,8 @@ The recording above started from this message in Claude:
 
 > Use Dreamboard to make a small creature card game. Creatures have cost, power, health, an ability and illustrated artwork. Make six creatures and show me the cards.
 
+Claude picked the artwork from the free Kitbitz collection (CC0). Dreamboard doesn't generate art.
+
 ### Cards you can see in the chat
 
 Claude saves each card to a shared template in Dreamboard Studio and renders the real card faces in the conversation. Every card stays editable in Studio: cost, art, ability text and stats.
@@ -240,8 +242,8 @@ No. The server is hosted and uses OAuth sign-in. Studio runs in the browser and 
 ### Is Dreamboard free?
 Local creation, solo playtesting, editable `.dreamboard` ZIP backups and home print-and-play PDFs are free without an account. A free account adds one cloud-synced project (up to 250 MB) with remote MCP access and Free Play rooms. The Designer plan is US$15/month for more cloud projects, coding-agent builds and commercial exports. Details: [dreamboard.games/pricing.md](https://dreamboard.games/pricing.md).
 
-### Does Dreamboard train AI models on my game?
-No. Local projects stay on your device, cloud sync is opt-in per project, and Dreamboard does not train AI models on local or cloud projects.
+### Does Dreamboard generate AI art?
+No. Your assistant picks artwork from human-made CC0 and CC-BY collections, or you upload your own. Dreamboard doesn't generate illustrations and doesn't train AI models on your projects. Local projects stay on your device and cloud sync is opt-in per project. AI handles the busywork, like card data, layouts and a digital prototype; the mechanics, art direction and playtesting stay yours.
 
 ---
 
