@@ -2,7 +2,7 @@
   {
     "name": "list_templates",
     "title": "List templates",
-    "description": "List curated Studio templates with their id, title, category, card count, cover URL, description, card type names and example card names, optionally filtered by category. Use it to find candidates for a new project. read_template returns a template's cards, credits and sourceDigest, and show_templates shows a shortlist to the user.",
+    "description": "List curated Studio templates with IDs, categories, card counts, covers, descriptions, card types and example card names. Omit filters to browse all categories or combine category filters to narrow the list. Use read_template for previews and credits. Without sign-in this reads the public Studio catalog, refreshed every five minutes with a cached or bundled fallback.",
     "inputSchema": {
       "properties": {
         "filters": {
@@ -27,16 +27,8 @@
                 "minItems": 1,
                 "items": {
                   "type": "string",
-                  "enum": [
-                    "Card Battler",
-                    "Deck-building",
-                    "Drafting",
-                    "Family Games",
-                    "Hidden Roles",
-                    "Party Games",
-                    "Playing Cards",
-                    "Trick-taking"
-                  ]
+                  "minLength": 1,
+                  "description": "Category name from the current unfiltered list_templates result."
                 }
               }
             }
@@ -56,7 +48,7 @@
   {
     "name": "read_template",
     "title": "Read template",
-    "description": "Read one curated template: its card types with definition and property IDs, representative card previews, credits and sourceDigest. remix_template copies the whole template into a new project, and duplicate_card_type copies one card type into an existing project; both need the sourceDigest. It changes nothing.",
+    "description": "Read a template’s card types, property IDs, preview links, credits and sourceDigest without changing anything. Use an ID from list_templates. If it is unknown, refresh the list and check the ID. Without sign-in this uses the public Studio catalog with an offline fallback. Read the live template again after signing in for the current sourceDigest required by remix_template.",
     "inputSchema": {
       "properties": {
         "template_id": {
@@ -80,7 +72,7 @@
   {
     "name": "remix_template",
     "title": "Remix template",
-    "description": "Create a new owned, synced project as a copy of a curated template, with its cards, artwork, wording and credits. Returns the project ID, saved revision and Studio link after the first save. It needs a free sync slot and storage; when slots are full, read_sync_status lists projects and only the user chooses one to stop syncing. After a partial failure, retrying with the same request_id finishes or recovers the project, or the user can discard it in Studio. create_project starts from a blank card instead.",
+    "description": "Copy a curated template into a new synced project and return its ID, saved revision and Studio link. Sign in and use the current sourceDigest from read_template. If the template changed, review it again before copying. A copy needs storage and a free sync slot. Only the user chooses which project to stop syncing in Studio. Retry a partial save with the same request_id and arguments to recover it. Use create_project to start blank.",
     "inputSchema": {
       "properties": {
         "request_id": {
@@ -116,7 +108,7 @@
   {
     "name": "list_projects",
     "title": "List projects",
-    "description": "List the user's Studio projects that MCP tools can edit (actively synced, with a saved snapshot), each with its id, name, studioUrl, savedRevisionId and stateVersion. Local-only, sync-disabled, binned, deleted and quota-paused projects are left out; read_sync_status lists those. To let the user pick visually, use show_projects.",
+    "description": "List the signed-in user’s editable Studio projects with IDs, names, Studio URLs, saved revisions and state versions. Only actively synced projects with a saved snapshot appear. Check missing projects and sync settings in Studio. Use read_project for the current contents and revision.",
     "inputSchema": {
       "properties": {
         "include_covers": {
@@ -218,7 +210,7 @@
   {
     "name": "read_guide",
     "title": "Read Dreamboard guide",
-    "description": "Read a short Markdown guide to one Dreamboard workflow, with a worked example that matches the current tool schemas. Use it before a multi-step task such as importing a game, building card types or switching to Customise. Topics: design (planning a new game, its first sample and Free Play table); import (TTS saves, sprite sheets, PDFs and component lists); card-types (card types, fonts, template layouts and editable SVG graphics); cards (individual card values, artwork and card-local labels); artwork (staging local files, attachments and catalog art); customise (switching to code and republishing Studio edits); game-code (SDK modelling and editing game source); testing (reducer tests, scenarios and browser previews); printing (paper, quantities and backs for a PDF export). Omit topic to list them. Supply a topic to discover its operations by intent, or topic and operation for the exact schema and example.",
+    "description": "Read a Markdown guide to a Dreamboard workflow or omit topic to list the topics. Choose a topic such as design, cards or card-types for an index of its edit operations. Supply topic and operation together for the operation’s input schema. Without sign-in this uses short bundled guides and the bridge’s own schemas. Signed-in guides cover the full hosted tool set.",
     "inputSchema": {
       "properties": {
         "operation": {
@@ -254,7 +246,7 @@
   {
     "name": "create_project",
     "title": "Create blank project",
-    "description": "Create a new owned, synced project with one blank front-and-back card in a card-size preset and the default table setup. Use it for a new design or as the destination for importing an existing game; remix_template starts from a curated template instead. Returns the saved revision, the starter card's IDs and size, and the Studio link. It needs a free sync slot and storage; when slots are full, read_sync_status lists projects and only the user chooses one to stop syncing. Worked examples: read_guide(topic='import') and read_guide(topic='card-types').",
+    "description": "Create a synced project with a blank front-and-back card and the default table setup. Returns the saved revision, starter card IDs, size and Studio link. Use remix_template to copy a curated design instead. A new project needs storage and a free sync slot. Only the user chooses which project to stop syncing in Studio.",
     "inputSchema": {
       "properties": {
         "request_id": {
@@ -297,7 +289,7 @@
   {
     "name": "create_card",
     "title": "Create card",
-    "description": "Create one new card in an existing card type. It inherits the type's faces, layout, styling and defaults; name, exportQuantity, text and artwork override them. It always adds a card, even if one has the same name: update_card changes existing cards and import_cards adds many. Text is a plain value or richText with search_icons icons or graphics reused from other cards; artwork is a staged image or a search_icons icon. Returns result.definitionId and result.instanceId. restore_project_before_edit can undo it for seven days.",
+    "description": "Add a card to an existing type and return result.definitionId and result.instanceId. It inherits the shared faces, layout, styling and defaults. Override the name, export quantity, text or artwork for this card. A matching name still creates another card. Use update_card to change an existing one.",
     "inputSchema": {
       "properties": {
         "project_id": {
@@ -485,7 +477,7 @@
                                         "minLength": 1
                                       },
                                       "paintOverrides": {
-                                        "description": "Override the specified paint channels on this inline icon only. Keys are layer IDs from search_icons or the saved icon. Each entry supplies a fill, stroke or both, using only channels present on that layer.",
+                                        "description": "Override the specified paint channels on this inline icon only. Keys are layer IDs from the Studio icon catalog or the saved icon. Each entry supplies a fill, stroke or both, using only channels present on that layer.",
                                         "type": "object",
                                         "minProperties": 1,
                                         "additionalProperties": {
@@ -509,7 +501,7 @@
                                     }
                                   },
                                   {
-                                    "description": "Insert a search_icons icon at Studio's default inline size.",
+                                    "description": "Insert a Studio catalog icon at Studio's default inline size.",
                                     "type": "object",
                                     "additionalProperties": false,
                                     "required": [
@@ -529,7 +521,7 @@
                                         "maxLength": 128
                                       },
                                       "paintOverrides": {
-                                        "description": "Override the specified paint channels on this inline icon only. Keys are layer IDs from search_icons or the saved icon. Each entry supplies a fill, stroke or both, using only channels present on that layer.",
+                                        "description": "Override the specified paint channels on this inline icon only. Keys are layer IDs from the Studio icon catalog or the saved icon. Each entry supplies a fill, stroke or both, using only channels present on that layer.",
                                         "type": "object",
                                         "minProperties": 1,
                                         "additionalProperties": {
@@ -617,7 +609,7 @@
                                         }
                                       },
                                       "paintOverrides": {
-                                        "description": "Override the specified paint channels on this inline icon only. Keys are layer IDs from search_icons or the saved icon. Each entry supplies a fill, stroke or both, using only channels present on that layer.",
+                                        "description": "Override the specified paint channels on this inline icon only. Keys are layer IDs from the Studio icon catalog or the saved icon. Each entry supplies a fill, stroke or both, using only channels present on that layer.",
                                         "type": "object",
                                         "minProperties": 1,
                                         "additionalProperties": {
@@ -689,7 +681,7 @@
                     "uploadId": {
                       "type": "string",
                       "format": "uuid",
-                      "description": "Staged image from stage_artwork: a still PNG, JPEG or WebP."
+                      "description": "Still PNG, JPEG or WebP staged through the hosted connector."
                     },
                     "name": {
                       "type": "string",
@@ -726,7 +718,7 @@
                   }
                 },
                 {
-                  "description": "Render a search_icons icon as single-colour, credited artwork. Every frame bound to the property resets to centred contain at zoom 1 and rotation 0.",
+                  "description": "Render a Studio catalog icon as single-colour, credited artwork. Every frame bound to the property resets to centred contain at zoom 1 and rotation 0.",
                   "type": "object",
                   "additionalProperties": false,
                   "required": [
@@ -751,7 +743,7 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 128,
-                      "description": "Icon catalog ID from search_icons."
+                      "description": "Icon catalog ID from the Studio icon catalog."
                     },
                     "color": {
                       "type": "string",
@@ -792,7 +784,7 @@
   {
     "name": "update_card",
     "title": "Update card",
-    "description": "Edit 1–100 existing cards in one atomic save: names, export quantities, text, artwork, slot framing and card-local elements. Set exportQuantity to 0 to omit a card from exports using Game quantities while keeping it available in the project. Use delete_cards to remove it from the project. Omitted fields keep their saved values, and it never creates cards. A plain text value keeps the existing text style, or uses the property's base style when empty. Properties with mixed styles or inline graphics require richText. To edit them, copy value.blocks from read_project and represent each retained inline graphic as {kind:graphic,id}. Use operations to add or rewrite a literal label and to move or resize card-local elements on one face. Read read_guide(topic='cards') for the operation index. Edits are limited to 1 MiB and staged artwork to 16 MiB. update_card_type_template changes the design shared by every card of a type. restore_project_before_edit can undo it for seven days.",
+    "description": "Edit 1–100 existing cards in one atomic save: names, export quantities, text, artwork, slot framing and card-local elements. Set exportQuantity to 0 to omit a card from exports using Game quantities while keeping it available in the project. Remove cards in Studio. Omitted fields keep their saved values, and it never creates cards. A plain text value keeps the existing text style, or uses the property's base style when empty. Properties with mixed styles or inline graphics require richText. To edit them, copy value.blocks from read_project and represent each retained inline graphic as {kind:graphic,id}. Use operations to add or rewrite a literal label and to move or resize card-local elements on one face. Read read_guide(topic='cards') for the operation index. Edits are limited to 1 MiB and staged artwork to 16 MiB. update_card_type_template changes the design shared by every card of a type.",
     "inputSchema": {
       "properties": {
         "project_id": {
@@ -842,7 +834,7 @@
                 "type": "integer",
                 "format": "int32",
                 "minimum": 0,
-                "description": "Copies in exports using Game quantities. At 0 the card stays in the project. Use delete_cards to remove it from the project."
+                "description": "Copies in exports using Game quantities. At 0 the card stays in the project. Remove cards in Studio."
               },
               "properties": {
                 "description": "Text property values to replace.",
@@ -991,7 +983,7 @@
                                           "minLength": 1
                                         },
                                         "paintOverrides": {
-                                          "description": "Override the specified paint channels on this inline icon only. Keys are layer IDs from search_icons or the saved icon. Each entry supplies a fill, stroke or both, using only channels present on that layer.",
+                                          "description": "Override the specified paint channels on this inline icon only. Keys are layer IDs from the Studio icon catalog or the saved icon. Each entry supplies a fill, stroke or both, using only channels present on that layer.",
                                           "type": "object",
                                           "minProperties": 1,
                                           "additionalProperties": {
@@ -1015,7 +1007,7 @@
                                       }
                                     },
                                     {
-                                      "description": "Insert a search_icons icon at Studio's default inline size.",
+                                      "description": "Insert a Studio catalog icon at Studio's default inline size.",
                                       "type": "object",
                                       "additionalProperties": false,
                                       "required": [
@@ -1035,7 +1027,7 @@
                                           "maxLength": 128
                                         },
                                         "paintOverrides": {
-                                          "description": "Override the specified paint channels on this inline icon only. Keys are layer IDs from search_icons or the saved icon. Each entry supplies a fill, stroke or both, using only channels present on that layer.",
+                                          "description": "Override the specified paint channels on this inline icon only. Keys are layer IDs from the Studio icon catalog or the saved icon. Each entry supplies a fill, stroke or both, using only channels present on that layer.",
                                           "type": "object",
                                           "minProperties": 1,
                                           "additionalProperties": {
@@ -1123,7 +1115,7 @@
                                           }
                                         },
                                         "paintOverrides": {
-                                          "description": "Override the specified paint channels on this inline icon only. Keys are layer IDs from search_icons or the saved icon. Each entry supplies a fill, stroke or both, using only channels present on that layer.",
+                                          "description": "Override the specified paint channels on this inline icon only. Keys are layer IDs from the Studio icon catalog or the saved icon. Each entry supplies a fill, stroke or both, using only channels present on that layer.",
                                           "type": "object",
                                           "minProperties": 1,
                                           "additionalProperties": {
@@ -1195,7 +1187,7 @@
                       "uploadId": {
                         "type": "string",
                         "format": "uuid",
-                        "description": "Staged image from stage_artwork: a still PNG, JPEG or WebP."
+                        "description": "Still PNG, JPEG or WebP staged through the hosted connector."
                       },
                       "name": {
                         "type": "string",
@@ -1232,7 +1224,7 @@
                     }
                   },
                   {
-                    "description": "Render a search_icons icon as single-colour, credited artwork. Every frame bound to the property resets to centred contain at zoom 1 and rotation 0.",
+                    "description": "Render a Studio catalog icon as single-colour, credited artwork. Every frame bound to the property resets to centred contain at zoom 1 and rotation 0.",
                     "type": "object",
                     "additionalProperties": false,
                     "required": [
@@ -1257,7 +1249,7 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 128,
-                        "description": "Icon catalog ID from search_icons."
+                        "description": "Icon catalog ID from the Studio icon catalog."
                       },
                       "color": {
                         "type": "string",
@@ -1535,7 +1527,7 @@
   {
     "name": "update_card_type_template",
     "title": "Update card type template",
-    "description": "Edit the shared design of one card type, which every card of that type uses: properties, text and image slots, labels, shapes, lines, editable SVG graphics, solid or staged-image backgrounds, Studio effect presets, layout and styling, colour and icon mappings, and visibility rules. Operations run in order and save atomically, and later operations can refer to elements and properties added earlier by ref. Returns result.propertyIds, result.mappingIds and the added elements keyed by ref, including layerId for image slots. update_card changes one card's values instead. Use read_guide(topic='card-types', operation=...) for fields, ranges and an example. restore_project_before_edit can undo it for seven days.",
+    "description": "Edit the shared design of one card type, which every card of that type uses: properties, text and image slots, labels, shapes, lines, editable SVG graphics, solid or staged-image backgrounds, Studio effect presets, layout and styling, colour and icon mappings, and visibility rules. Operations run in order and save atomically, and later operations can refer to elements and properties added earlier by ref. Returns result.propertyIds, result.mappingIds and the added elements keyed by ref, including layerId for image slots. update_card changes one card's values instead. Use read_guide(topic='card-types', operation=...) for fields and ranges.",
     "inputSchema": {
       "properties": {
         "project_id": {
@@ -1610,7 +1602,7 @@
                         "description": "Plain text default for a text property."
                       },
                       "defaultArtwork": {
-                        "description": "Common image for an image property, staged with stage_artwork.",
+                        "description": "Common image for an image property, staged through the hosted connector.",
                         "type": "object",
                         "additionalProperties": false,
                         "required": [
@@ -3096,7 +3088,7 @@
                       },
                       "catalogId": {
                         "type": "string",
-                        "description": "Catalog icon ID from search_icons."
+                        "description": "Catalog icon ID from the Studio icon catalog."
                       },
                       "color": {
                         "type": "string",
@@ -3473,7 +3465,7 @@
   {
     "name": "update_rulebook",
     "title": "Update rulebook",
-    "description": "Create or update a project's rulebook draft. Omitted fields keep their saved values, blocks replaces all content and [] clears it, and a new draft needs title and blocks. Because blocks replaces everything, existing text marks and component references survive only if the new blocks include them, so read the whole rulebook (read_project with include rulebook) before rewriting it. A reference whose target is gone keeps its fallback label. It edits the draft only, not a published edition or rules in game code. restore_project_before_edit can undo it for seven days.",
+    "description": "Create or update a project's rulebook draft. Omitted fields keep their saved values, blocks replaces all content and [] clears it, and a new draft needs title and blocks. Because blocks replaces everything, existing text marks and component references survive only if the new blocks include them, so read the whole rulebook (read_project with include rulebook) before rewriting it. A reference whose target is gone keeps its fallback label. It edits the draft only, not a published edition or rules in game code.",
     "inputSchema": {
       "properties": {
         "project_id": {
@@ -4048,7 +4040,7 @@
   {
     "name": "update_table_setup",
     "title": "Update table setup",
-    "description": "Change a project's Free Play starting table with targeted changes saved together: card placements, zones, counters, dice, tokens, the preset and where new cards start. Send only what differs; the rest is kept. The whole resulting table must be valid, so a removed zone's placements must be moved or removed in the same request. An unchanged result keeps the saved revision. It does not run gameplay or change rules; get_playtest_link opens the result. Example: read_guide(topic='design'). restore_project_before_edit can undo it for seven days.",
+    "description": "Save targeted changes to the Free Play starting table together and return the saved revision. Change placements, zones, counters, dice, tokens, deals, the preset or where new cards start. Omitted items are preserved and an unchanged table keeps its revision. Move or remove a zone’s placements in the same request that removes the zone. Use read_guide with topic design for operation schemas. For a stale revision, read_project again and review the changes. Use get_playtest_link to try the saved setup.",
     "inputSchema": {
       "properties": {
         "project_id": {
@@ -5331,7 +5323,7 @@
   {
     "name": "get_playtest_link",
     "title": "Get playtest link",
-    "description": "Get the preparation status of a saved Studio revision and its owner-only playtest URL when completed. See read_guide(topic='testing'). The default check is read-only. Preparation can publish saved Studio inputs to a Customise repository and wait for compilation. A completed Customise link pins the verified build. Free Play uses manual rules and prepares in the browser.",
+    "description": "Check the saved revision’s preparation status and return an owner-only playtest URL when completed. The default check is read-only. If publication is required, ask the owner before setting prepare to true with a new request_id. This can publish saved inputs to the Customise repository and start compilation. While pending, repeat the same ID and arguments. For a stale revision, use read_project to review the latest save first. Free Play uses manual rules in the browser.",
     "inputSchema": {
       "properties": {
         "project_id": {

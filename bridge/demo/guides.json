@@ -1,0 +1,47 @@
+[
+  {
+    "topic": "design",
+    "description": "Plan a small prototype and its Free Play table.",
+    "guide": "Pick one decision to test. For a trick-taking game, try three cards per player and one point per trick. Inspect kitbitz-creatures with read_template to see a sample deck.\n\nAfter sign-in, use read_project with include set to table_setup. To add a shared score counter, include `{\"op\":\"put_counter\",\"counter\":{\"id\":\"score\",\"name\":\"Score\",\"icon\":\"⭐\",\"visibility\":\"public\",\"startingValue\":0}}` in update_table_setup changes. Check that the ID is unused first. An existing counter with that ID would be replaced."
+  },
+  {
+    "topic": "import",
+    "description": "Plan an import from an existing deck or component list.",
+    "guide": "Group cards that share a layout. For a 30-card deck with ten distinct actions and three copies each, start with ten records and set exportQuantity to 3. Keep the title, cost and rules in separate properties.\n\nUse Studio or the full hosted connector for bulk imports. Check one sample with preview_cards before bringing in the rest."
+  },
+  {
+    "topic": "card-types",
+    "description": "Change a layout or property shared by a whole card type.",
+    "guide": "Use read_project to find the definition and property IDs. To rename Cost to Energy, put `{\"op\":\"rename_property\",\"propertyId\":\"<cost ID>\",\"name\":\"Energy\"}` in edit.operations for update_card_type_template. The values stay with the property.\n\nCompare a short and a long card with preview_cards before saving. Use update_card for a value that differs on just one card."
+  },
+  {
+    "topic": "cards",
+    "description": "Edit a card’s values, print quantity or local labels.",
+    "guide": "Find the saved card and revision with read_project. For a spare reference card, set exportQuantity to 2 in its update_card edit. Set it to 0 to keep the card in the project but skip it when printing with Game quantities.\n\nFor mixed text and graphics, preserve the blocks from the saved rich text when changing a word. Preview the edit before saving."
+  },
+  {
+    "topic": "artwork",
+    "description": "Fit artwork to a card and check the crop.",
+    "guide": "Use read_project with include set to artwork_slots to find the target frame. Stage an image through the hosted connector or add it in Studio. Template preview URLs are for viewing only.\n\nFor a portrait in a square frame, compare the full image with a tighter crop using preview_cards. Keep the face clear of the title and check the artwork credit."
+  },
+  {
+    "topic": "customise",
+    "description": "Decide when to move from Free Play to code.",
+    "guide": "Use Free Play while players can resolve rules by hand. If you need automatic scoring, open Customise in Studio and describe one scoring example before implementing it.\n\nSave the Studio edits and check the revision with get_playtest_link. Preparing a new build can publish those inputs to the project repository, so confirm with the owner first."
+  },
+  {
+    "topic": "game-code",
+    "description": "Turn a rule into a state change that can be tested.",
+    "guide": "Write down the starting state, legal action and expected result. For example, playing a cost-2 card at 3 energy leaves 1 energy and moves the card out of the hand. Reject the same play at 1 energy without changing state.\n\nUse Customise and the Dreamboard SDK for code changes. The bridge can check a saved playtest build."
+  },
+  {
+    "topic": "testing",
+    "description": "Check a saved revision and open a private playtest.",
+    "guide": "Call get_playtest_link with the project ID and expected saved revision. For Free Play, try one turn manually. For Customise, confirm publication with the owner before using prepare set to true and a new request_id. Repeat the same arguments while pending.\n\nOpen the completed URL as the owner. Replay the same turn and compare the score and hand size with the expected result."
+  },
+  {
+    "topic": "printing",
+    "description": "Set up a browser PDF export and verify a test sheet.",
+    "guide": "Try `{\"paper\":\"a4\",\"marginMm\":10,\"dpi\":300}` as the print argument to get_export_link. Use letter for US Letter. Open the link in Studio and review quantities and backs before downloading the PDF.\n\nPrint one sheet at actual size. Measure a card and hold the page to the light to check back alignment before printing the deck."
+  }
+]

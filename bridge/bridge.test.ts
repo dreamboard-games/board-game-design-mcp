@@ -4,6 +4,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { ListToolsResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, expect, test, vi } from "vitest";
 import { createBridge } from "./bridge.ts";
+import templates from "./demo/templates.json" with { type: "json" };
 import catalog from "./tools.json" with { type: "json" };
 
 const clientInfo = { name: "bridge-test", version: "1" };
@@ -30,7 +31,6 @@ test("a fresh stdio process advertises the reviewed catalog without credentials"
       expect(typeof tool.annotations?.readOnlyHint).toBe("boolean");
       expect(typeof tool.annotations?.destructiveHint).toBe("boolean");
     }
-    expect(await client.callTool(read)).toMatchObject({ isError: true });
   } finally {
     await client.close();
   }
@@ -46,17 +46,34 @@ async function connect(token?: string) {
 }
 
 test("anonymous reads and writes never send arguments over the network", async () => {
-  const fetch = vi.fn();
+  const fetch = vi.fn(async (_url: string, _options: RequestInit) => Response.json({ templates }));
   vi.stubGlobal("fetch", fetch);
   const client = await connect();
   await client.listTools();
-  for (const call of [read, write]) {
+  await client.callTool({ name: "read_guide", arguments: {} });
+  expect(fetch).not.toHaveBeenCalled();
+  const publicCalls = [
+    read,
+    { name: "read_template", arguments: { template_id: "kitbitz-creatures" } },
+    { name: "read_guide", arguments: { topic: "design" } },
+  ];
+  for (const call of publicCalls) {
+    const result = await client.callTool(call);
+    expect(result.structuredContent).toBeDefined();
+    expect(result.content).toEqual([{ type: "text", text: expect.any(String) }]);
+  }
+  for (const { name } of catalog) {
+    if (publicCalls.some(call => call.name === name)) continue;
+    const call = { name, arguments: write.arguments };
     const result = await client.callTool(call);
     expect(result.isError).toBe(true);
     expect(JSON.stringify(result)).toContain("OAuth");
     expect(JSON.stringify(result)).not.toContain(write.arguments.request_id);
   }
-  expect(fetch).not.toHaveBeenCalled();
+  expect(fetch).toHaveBeenCalledTimes(1);
+  const [url, options] = fetch.mock.calls[0];
+  expect(url).toBe("https://dreamboard.games/generated/catalog/templates-v1.json");
+  expect(options).toEqual({ credentials: "omit", redirect: "error", signal: expect.any(AbortSignal) });
   await client.close();
 });
 
@@ -74,11 +91,13 @@ test.each([401, 403])("a rejected OAuth token returns guidance without leaking t
   const fetch = vi.fn(async () => new Response("private-error", { status }));
   vi.stubGlobal("fetch", fetch);
   const client = await connect("test-only");
-  const result = await client.callTool(write);
-  expect(result.isError).toBe(true);
-  expect(JSON.stringify(result)).toContain("OAuth");
-  expect(JSON.stringify(result)).not.toMatch(/private-error|test-only/);
-  expect(fetch).toHaveBeenCalledTimes(1);
+  for (const call of [write, read]) {
+    const result = await client.callTool(call);
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result)).toContain("OAuth");
+    expect(JSON.stringify(result)).not.toMatch(/private-error|test-only/);
+  }
+  expect(fetch).toHaveBeenCalledTimes(2);
   await client.close();
 });
 
@@ -103,10 +122,14 @@ test("authorized calls preserve arguments and structured results without replayi
   });
   const client = await connect("test-only");
   expect(await client.callTool({ ...read, _meta: { private: "local" } })).toEqual(success);
+  const template = { name: "read_template", arguments: { template_id: "kitbitz-creatures" } };
+  const guide = { name: "read_guide", arguments: { topic: "design" } };
+  expect(await client.callTool(template)).toEqual(success);
+  expect(await client.callTool(guide)).toEqual(success);
   const failure = await client.callTool(write);
   expect(failure.isError).toBe(true);
   expect(JSON.stringify(failure)).not.toContain("private-error");
-  expect(calls).toEqual([read, write]);
+  expect(calls).toEqual([read, template, guide, write]);
   for (const request of requests) {
     expect(request.url).toBe("https://api.dreamboard.games/mcp");
     expect(request.headers.get("authorization")).toBe("Bearer test-only");

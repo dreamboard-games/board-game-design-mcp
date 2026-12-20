@@ -6,3 +6,9 @@ bridge/*
 !bridge/bridge.ts
 !bridge/stdio.ts
 !bridge/tools.json
+!bridge/demo.ts
+!bridge/templates.ts
+!bridge/demo/
+bridge/demo/*
+!bridge/demo/templates.json
+!bridge/demo/guides.json

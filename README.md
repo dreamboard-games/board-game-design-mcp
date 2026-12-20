@@ -120,7 +120,7 @@ Add to `~/.gemini/config/mcp_config.json`:
 
 </details>
 
-**Using a stdio-only host?** The [stdio bridge](bridge.md) lists 15 tools offline. Calls require a Dreamboard OAuth access token from your host. For browser sign-in and the full tool set, use the hosted connector above.
+**Trying the [stdio bridge](bridge.md) without an account?** Run `list_templates` with `{}`, then `read_template` with `{"template_id":"kitbitz-creatures"}` to explore a 36-card trick-taking deck. Try `read_guide` with `{"topic":"design"}` to plan your first playtest. The bridge checks Studio’s public template catalog automatically, with bundled examples for offline use. Guides are local. Sign in through the hosted connector above to remix a deck or work on your projects.
 
 ---
 
