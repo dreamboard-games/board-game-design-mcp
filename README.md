@@ -2,6 +2,8 @@
 
 # Dreamboard Studio MCP
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-dreamboard-games-board-game-design-mcp-f89891e7/badge.svg)](https://www.tensorblock.co/mcp/servers/github-dreamboard-games-board-game-design-mcp-f89891e7)
+
 **Turn a game idea into editable cards, print-and-play PDFs and a browser playtest table.**
 
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-games.dreamboard%2Fstudio-B85F43)](https://registry.modelcontextprotocol.io/v0.1/servers?search=games.dreamboard/studio)
