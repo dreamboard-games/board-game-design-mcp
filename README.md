@@ -2,8 +2,6 @@
 
 # Dreamboard Studio MCP
 
-[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-dreamboard-games-board-game-design-mcp-f89891e7/badge.svg)](https://www.tensorblock.co/mcp/servers/github-dreamboard-games-board-game-design-mcp-f89891e7)
-
 **Turn a game idea into editable cards, print-and-play PDFs and a browser playtest table.**
 
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-games.dreamboard%2Fstudio-B85F43)](https://registry.modelcontextprotocol.io/v0.1/servers?search=games.dreamboard/studio)
@@ -202,3 +200,4 @@ Clients discover tools automatically on connect. Full argument reference: [`tool
 
 - **Workflow guides:** [MCP overview](https://dreamboard.games/mcp) · [Board games](https://dreamboard.games/mcp/board-game) · [Trading card games](https://dreamboard.games/mcp/trading-card-game) · [Deck-building](https://dreamboard.games/mcp/deck-building-game) · [Trick-taking](https://dreamboard.games/mcp/trick-taking-game) · [Automated playtesting](https://dreamboard.games/mcp/automated-playtesting) · [Claude Code](https://dreamboard.games/mcp/claude-code)
 - **Live demos & SDK:** [Play finished games](https://dreamboard.games/games) · [TypeScript SDK & reference games](https://github.com/dreamboard-games/dreamboard-sdk) · [`llms.txt`](https://dreamboard.games/llms.txt)
+- **Directories:** [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=games.dreamboard/studio) · [Glama](https://glama.ai/mcp/connectors/games.dreamboard/studio) · [TensorBlock MCP Index](https://www.tensorblock.co/mcp/servers/github-dreamboard-games-board-game-design-mcp-f89891e7)
