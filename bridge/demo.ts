@@ -1,7 +1,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { AjvJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/ajv";
 import catalog from "./tools.json" with { type: "json" };
-import templates from "./demo/templates.json" with { type: "json" };
+import type { createTemplateReader } from "./templates.ts";
 import guides from "./demo/guides.json" with { type: "json" };
 
 const validator = new AjvJsonSchemaValidator();
@@ -12,12 +12,6 @@ function inputs<T>(name: string) {
 const listInput = inputs<{ filters?: { values: string[] }[] }>("list_templates");
 const templateInput = inputs<{ template_id: string }>("read_template");
 const guideInput = inputs<{ topic?: string; operation?: string }>("read_guide");
-
-const summaries = templates.map(({ id, title, category, cardCount, coverUrl, description, cardTypes, previews }) => ({
-  id, title, category, cardCount, coverUrl, description,
-  cardTypeNames: cardTypes.map(type => type.name),
-  exampleCardNames: previews.map(card => card.name),
-}));
 
 // Keep operation help in sync with the actual input schemas shipped in this release.
 type Operation = { description: string; properties: { op: { enum: string[] } } };
@@ -73,24 +67,42 @@ function guide(args: unknown) {
   return result({ ...overview, groups }, [overview.guide, index].filter(Boolean).join("\n\n"));
 }
 
-export function demoCall(name: string, args: Record<string, unknown>): CallToolResult | undefined {
+export async function demoCall(
+  name: string,
+  args: Record<string, unknown>,
+  readTemplates: ReturnType<typeof createTemplateReader>,
+): Promise<CallToolResult | undefined> {
   switch (name) {
     case "list_templates": {
       const input = listInput(args);
       if (!input.valid) return failure("Use category filters with nonempty values from the category list, or {} for all templates.");
       const { filters = [] } = input.data;
-      const matches = summaries.filter(t => filters.every(f => f.values.includes(t.category)));
+      const { templates, source } = await readTemplates();
+      const categories = new Set(templates.map(t => t.category));
+      if (filters.some(f => f.values.some(value => !categories.has(value)))) {
+        return failure("Unknown category. Call list_templates with {} to see current categories.");
+      }
+      const matches = templates
+        .filter(t => filters.every(f => f.values.includes(t.category)))
+        .map(({ id, title, category, cardCount, coverUrl, description, cardTypes, previews }) => ({
+          id, title, category, cardCount, coverUrl, description,
+          cardTypeNames: [...new Set(cardTypes.map(type => type.name))],
+          exampleCardNames: [...new Set(previews.map(card => card.name))],
+        }));
       const text = matches.map(t =>
         `- [${t.title}](${t.coverUrl}) — ${t.category}, ${t.cardCount} cards. ID \`${t.id}\`. ${t.description}`,
       );
       return result({ templates: matches }, matches.length
-        ? ["Bundled templates · Use read_template with a template_id for previews and credits.", ...text].join("\n")
-        : "No templates matched. Try fewer filters or use {} to browse the whole catalog.");
+        ? [`${source} · Use read_template with a template_id for previews and credits.`, ...text].join("\n")
+        : `${source} · No templates matched. Try fewer filters or use {} to browse the whole catalog.`);
     }
     case "read_template": {
       const input = templateInput(args);
-      const template = input.valid && templates.find(t => t.id === input.data.template_id);
-      return template ? result(template) : failure("Use a template_id from list_templates. A title or project ID won't work.");
+      if (!input.valid) return failure("Supply a template_id from list_templates.");
+      const { templates, source } = await readTemplates();
+      const template = templates.find(t => t.id === input.data.template_id);
+      if (!template) return failure(`${source} do not include this ID. Use a template_id from list_templates.`);
+      return result(template, `${source}\n${JSON.stringify(template)}`);
     }
     case "read_guide":
       return guide(args);

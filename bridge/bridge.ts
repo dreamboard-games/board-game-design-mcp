@@ -11,6 +11,7 @@ import {
   McpError,
 } from "@modelcontextprotocol/sdk/types.js";
 import { demoCall, failure } from "./demo.ts";
+import { createTemplateReader } from "./templates.ts";
 import pkg from "../package.json" with { type: "json" };
 import tools from "./tools.json" with { type: "json" };
 
@@ -27,11 +28,12 @@ export async function connectDreamboard(accessToken: string) {
   return client;
 }
 
-// Each stdio process belongs to one user. Only signed-in calls open a connection.
+// Each process belongs to one user. Only signed-in calls reach the MCP endpoint.
 export function createBridge(accessToken: string | undefined) {
+  const readTemplates = createTemplateReader();
   const server = new Server(identity, {
     capabilities: { tools: {} },
-    instructions: "Without OAuth, list_templates, read_template and read_guide use a bundled snapshot. Sign in for live data and read the template again before remixing. Ask before saving a project or preparing a playtest.",
+    instructions: "Without OAuth, browse the public Studio catalog with offline fallback and read bundled guides. Sign in for projects and read the template again before remixing. Ask before saving a project or preparing a playtest.",
   });
   let connection: Promise<Client> | undefined;
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools }));
@@ -39,7 +41,7 @@ export function createBridge(accessToken: string | undefined) {
     if (!tools.some(tool => tool.name === params.name)) {
       throw new McpError(ErrorCode.InvalidParams, "Unknown tool. Use tools/list to see the available tools.");
     }
-    if (!accessToken) return demoCall(params.name, params.arguments ?? {}) ?? failure(signIn);
+    if (!accessToken) return (await demoCall(params.name, params.arguments ?? {}, readTemplates)) ?? failure(signIn);
 
     try {
       connection ??= connectDreamboard(accessToken).catch(error => {

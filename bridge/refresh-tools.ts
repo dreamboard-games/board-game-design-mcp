@@ -22,10 +22,12 @@ try {
     const { tools, nextCursor } = await client.listTools();
     if (nextCursor) throw new Error("Incomplete tool list");
     // Only refresh published names and portable fields. Never copy host metadata.
-    const updated = catalog.map(({ name, description }) => {
+    const updated = catalog.map(({ name, description, inputSchema: published }) => {
       const tool = tools.find(item => item.name === name);
       if (!tool?.description || !tool.annotations?.title) throw new Error("Incomplete descriptor");
-      const { inputSchema, annotations } = tool;
+      const { annotations } = tool;
+      // Category names change with the public catalog, independent of bridge releases.
+      const inputSchema = name === "list_templates" ? published : tool.inputSchema;
       return { name, title: annotations.title, description, inputSchema, annotations };
     });
     await writeFile(new URL("./tools.json", import.meta.url), JSON.stringify(updated, bridgeDescription, 2) + "\n");

@@ -4,6 +4,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { ListToolsResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, expect, test, vi } from "vitest";
 import { createBridge } from "./bridge.ts";
+import templates from "./demo/templates.json" with { type: "json" };
 import catalog from "./tools.json" with { type: "json" };
 
 const clientInfo = { name: "bridge-test", version: "1" };
@@ -30,9 +31,6 @@ test("a fresh stdio process advertises the reviewed catalog without credentials"
       expect(typeof tool.annotations?.readOnlyHint).toBe("boolean");
       expect(typeof tool.annotations?.destructiveHint).toBe("boolean");
     }
-    expect(await client.callTool(read)).toMatchObject({
-      structuredContent: { templates: expect.arrayContaining([expect.objectContaining({ id: "kitbitz-creatures" })]) },
-    });
   } finally {
     await client.close();
   }
@@ -48,10 +46,12 @@ async function connect(token?: string) {
 }
 
 test("anonymous reads and writes never send arguments over the network", async () => {
-  const fetch = vi.fn();
+  const fetch = vi.fn(async (_url: string, _options: RequestInit) => Response.json({ templates }));
   vi.stubGlobal("fetch", fetch);
   const client = await connect();
   await client.listTools();
+  await client.callTool({ name: "read_guide", arguments: {} });
+  expect(fetch).not.toHaveBeenCalled();
   const publicCalls = [
     read,
     { name: "read_template", arguments: { template_id: "kitbitz-creatures" } },
@@ -70,7 +70,10 @@ test("anonymous reads and writes never send arguments over the network", async (
     expect(JSON.stringify(result)).toContain("OAuth");
     expect(JSON.stringify(result)).not.toContain(write.arguments.request_id);
   }
-  expect(fetch).not.toHaveBeenCalled();
+  expect(fetch).toHaveBeenCalledTimes(1);
+  const [url, options] = fetch.mock.calls[0];
+  expect(url).toBe("https://dreamboard.games/generated/catalog/templates-v1.json");
+  expect(options).toEqual({ credentials: "omit", redirect: "error", signal: expect.any(AbortSignal) });
   await client.close();
 });
 

@@ -2,7 +2,7 @@
   {
     "name": "list_templates",
     "title": "List templates",
-    "description": "List curated Studio templates with IDs, categories, card counts, covers, descriptions, card types and example card names. Omit filters to browse all categories or combine category filters to narrow the list. Use read_template for previews and credits. Without sign-in this reads the bundled catalog, which can differ from the live collection.",
+    "description": "List curated Studio templates with IDs, categories, card counts, covers, descriptions, card types and example card names. Omit filters to browse all categories or combine category filters to narrow the list. Use read_template for previews and credits. Without sign-in this reads the public Studio catalog, refreshed every five minutes with a cached or bundled fallback.",
     "inputSchema": {
       "properties": {
         "filters": {
@@ -27,16 +27,8 @@
                 "minItems": 1,
                 "items": {
                   "type": "string",
-                  "enum": [
-                    "Card Battler",
-                    "Deck-building",
-                    "Drafting",
-                    "Family Games",
-                    "Hidden Roles",
-                    "Party Games",
-                    "Playing Cards",
-                    "Trick-taking"
-                  ]
+                  "minLength": 1,
+                  "description": "Category name from the current unfiltered list_templates result."
                 }
               }
             }
@@ -56,7 +48,7 @@
   {
     "name": "read_template",
     "title": "Read template",
-    "description": "Read a template’s card types, property IDs, preview links, credits and sourceDigest without changing anything. Use an ID from list_templates. If it is unknown, refresh the list and check the ID. Without sign-in this reads a bundled snapshot. Read the live template again after signing in for the current sourceDigest required by remix_template.",
+    "description": "Read a template’s card types, property IDs, preview links, credits and sourceDigest without changing anything. Use an ID from list_templates. If it is unknown, refresh the list and check the ID. Without sign-in this uses the public Studio catalog with an offline fallback. Read the live template again after signing in for the current sourceDigest required by remix_template.",
     "inputSchema": {
       "properties": {
         "template_id": {
