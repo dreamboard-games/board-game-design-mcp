@@ -9,13 +9,13 @@ import {
   ErrorCode,
   ListToolsRequestSchema,
   McpError,
-  type CallToolResult,
 } from "@modelcontextprotocol/sdk/types.js";
+import { demoCall, failure } from "./demo.ts";
 import pkg from "../package.json" with { type: "json" };
 import tools from "./tools.json" with { type: "json" };
 
 const identity = { name: pkg.name, version: pkg.version };
-const signIn = "Use the Dreamboard OAuth connector at https://api.dreamboard.games/mcp or restart the bridge with a valid Dreamboard access token supplied by your host. Never paste credentials into chat.";
+const signIn = "Sign in with Dreamboard OAuth at https://glama.ai/mcp/connectors/games.dreamboard/studio (Try in Browser → Authenticate) or restart the bridge with a valid access token supplied by your host. Never paste credentials into chat.";
 
 export async function connectDreamboard(accessToken: string) {
   const client = new Client(identity);
@@ -27,15 +27,11 @@ export async function connectDreamboard(accessToken: string) {
   return client;
 }
 
-function failure(text: string): CallToolResult {
-  return { isError: true, content: [{ type: "text", text }] };
-}
-
-// Each stdio process belongs to one user. Only a tool call opens a connection.
+// Each stdio process belongs to one user. Only signed-in calls open a connection.
 export function createBridge(accessToken: string | undefined) {
   const server = new Server(identity, {
     capabilities: { tools: {} },
-    instructions: "Browse the tool catalog locally. Calling any tool requires Dreamboard OAuth. Ask before saving a project or preparing a playtest.",
+    instructions: "Without OAuth, list_templates, read_template and read_guide use a bundled snapshot. Sign in for live data and read the template again before remixing. Ask before saving a project or preparing a playtest.",
   });
   let connection: Promise<Client> | undefined;
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools }));
@@ -43,7 +39,7 @@ export function createBridge(accessToken: string | undefined) {
     if (!tools.some(tool => tool.name === params.name)) {
       throw new McpError(ErrorCode.InvalidParams, "Unknown tool. Use tools/list to see the available tools.");
     }
-    if (!accessToken) return failure(signIn);
+    if (!accessToken) return demoCall(params.name, params.arguments ?? {}) ?? failure(signIn);
 
     try {
       connection ??= connectDreamboard(accessToken).catch(error => {

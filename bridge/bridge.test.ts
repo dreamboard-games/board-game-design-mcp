@@ -30,7 +30,9 @@ test("a fresh stdio process advertises the reviewed catalog without credentials"
       expect(typeof tool.annotations?.readOnlyHint).toBe("boolean");
       expect(typeof tool.annotations?.destructiveHint).toBe("boolean");
     }
-    expect(await client.callTool(read)).toMatchObject({ isError: true });
+    expect(await client.callTool(read)).toMatchObject({
+      structuredContent: { templates: expect.arrayContaining([expect.objectContaining({ id: "kitbitz-creatures" })]) },
+    });
   } finally {
     await client.close();
   }
@@ -50,7 +52,19 @@ test("anonymous reads and writes never send arguments over the network", async (
   vi.stubGlobal("fetch", fetch);
   const client = await connect();
   await client.listTools();
-  for (const call of [read, write]) {
+  const publicCalls = [
+    read,
+    { name: "read_template", arguments: { template_id: "kitbitz-creatures" } },
+    { name: "read_guide", arguments: { topic: "design" } },
+  ];
+  for (const call of publicCalls) {
+    const result = await client.callTool(call);
+    expect(result.structuredContent).toBeDefined();
+    expect(result.content).toEqual([{ type: "text", text: expect.any(String) }]);
+  }
+  for (const { name } of catalog) {
+    if (publicCalls.some(call => call.name === name)) continue;
+    const call = { name, arguments: write.arguments };
     const result = await client.callTool(call);
     expect(result.isError).toBe(true);
     expect(JSON.stringify(result)).toContain("OAuth");
@@ -74,11 +88,13 @@ test.each([401, 403])("a rejected OAuth token returns guidance without leaking t
   const fetch = vi.fn(async () => new Response("private-error", { status }));
   vi.stubGlobal("fetch", fetch);
   const client = await connect("test-only");
-  const result = await client.callTool(write);
-  expect(result.isError).toBe(true);
-  expect(JSON.stringify(result)).toContain("OAuth");
-  expect(JSON.stringify(result)).not.toMatch(/private-error|test-only/);
-  expect(fetch).toHaveBeenCalledTimes(1);
+  for (const call of [write, read]) {
+    const result = await client.callTool(call);
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result)).toContain("OAuth");
+    expect(JSON.stringify(result)).not.toMatch(/private-error|test-only/);
+  }
+  expect(fetch).toHaveBeenCalledTimes(2);
   await client.close();
 });
 
@@ -103,10 +119,14 @@ test("authorized calls preserve arguments and structured results without replayi
   });
   const client = await connect("test-only");
   expect(await client.callTool({ ...read, _meta: { private: "local" } })).toEqual(success);
+  const template = { name: "read_template", arguments: { template_id: "kitbitz-creatures" } };
+  const guide = { name: "read_guide", arguments: { topic: "design" } };
+  expect(await client.callTool(template)).toEqual(success);
+  expect(await client.callTool(guide)).toEqual(success);
   const failure = await client.callTool(write);
   expect(failure.isError).toBe(true);
   expect(JSON.stringify(failure)).not.toContain("private-error");
-  expect(calls).toEqual([read, write]);
+  expect(calls).toEqual([read, template, guide, write]);
   for (const request of requests) {
     expect(request.url).toBe("https://api.dreamboard.games/mcp");
     expect(request.headers.get("authorization")).toBe("Bearer test-only");
