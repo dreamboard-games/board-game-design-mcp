@@ -1,0 +1,8 @@
+*
+!package.json
+!pnpm-lock.yaml
+!bridge/
+bridge/*
+!bridge/bridge.ts
+!bridge/stdio.ts
+!bridge/tools.json
