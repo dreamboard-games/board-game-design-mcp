@@ -120,6 +120,8 @@ Add to `~/.gemini/config/mcp_config.json`:
 
 </details>
 
+**Using a stdio-only host?** The [stdio bridge](bridge.md) lists 15 tools offline. Calls require a Dreamboard OAuth access token from your host. For browser sign-in and the full tool set, use the hosted connector above.
+
 ---
 
 ## What it builds
