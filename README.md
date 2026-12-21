@@ -51,11 +51,19 @@ Open **Settings → Connectors → Add custom connector**, enter `https://api.dr
 
 Install the [Dreamboard plugin in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6afd8861b9d48191bc70002a782615f1) and sign in to Dreamboard. ([Setup guide & manual MCP](https://dreamboard.games/connect/chatgpt))
 
+### LobeHub
+
+Open [Dreamboard Studio on LobeHub](https://lobehub.com/mcp/dreamboard-games-board-game-design-mcp) and choose **Use in LobeHub**. You can also add `https://api.dreamboard.games/mcp` as an HTTP server under **Settings → Connectors**. Enable Dreamboard in **Agent Settings → Connectors** and sign in to Dreamboard when prompted.
+
+Try a read-only request first. It uses `list_templates` without opening or changing a project.
+
+> Show me three Dreamboard starter decks. Compare their card counts and suggest one I could teach in five minutes.
+
 <details>
 <summary><strong>Cursor, Codex, VS Code, Gemini CLI, Antigravity &amp; Glama</strong></summary>
 
 #### Cursor
-Add to `~/.cursor/mcp.json` or `.cursor/mcp.json` (or copy [`.mcp.json`](.mcp.json)):
+Add to `~/.cursor/mcp.json` or `.cursor/mcp.json` (or copy [`.mcp.json`](https://github.com/dreamboard-games/board-game-design-mcp/blob/main/.mcp.json)):
 
 ```json
 {
@@ -120,7 +128,7 @@ Add to `~/.gemini/config/mcp_config.json`:
 
 </details>
 
-**Trying the [stdio bridge](bridge.md) without an account?** Run `list_templates` with `{}`, then `read_template` with `{"template_id":"kitbitz-creatures"}` to explore a 36-card trick-taking deck. Try `read_guide` with `{"topic":"design"}` to plan your first playtest. The bridge checks Studio’s public template catalog automatically, with bundled examples for offline use. Guides are local. Sign in through the hosted connector above to remix a deck or work on your projects.
+**Trying the [stdio bridge](https://github.com/dreamboard-games/board-game-design-mcp/blob/main/bridge.md) without an account?** Run `list_templates` with `{}`, then `read_template` with `{"template_id":"kitbitz-creatures"}` to explore a 36-card trick-taking deck. Try `read_guide` with `{"topic":"design"}` to plan your first playtest. The bridge checks Studio’s public template catalog automatically, with bundled examples for offline use. Guides are local. Sign in through the hosted connector above to remix a deck or work on your projects.
 
 ---
 
@@ -150,7 +158,7 @@ The recording above started from one prompt in Claude (artwork picked from the f
   </tr>
 </table>
 
-See [`examples.md`](examples.md) for six full starting workflows (TCG, deck-building, trick-taking, board prototypes, proof sheets and multiplayer playtesting).
+See [`examples.md`](https://github.com/dreamboard-games/board-game-design-mcp/blob/main/examples.md) for six full starting workflows (TCG, deck-building, trick-taking, board prototypes, proof sheets and multiplayer playtesting).
 
 ### Code-enforced rules (Customise)
 
@@ -177,7 +185,7 @@ Free Play lets players move cards and apply rules by hand. When a prototype is r
 
 ## Tools
 
-Clients discover tools automatically on connect. Full argument reference: [`tools.md`](tools.md).
+The hosted server exposes tool names and input schemas before sign-in. Running a tool requires Dreamboard OAuth. See the required arguments in [`tools.md`](https://github.com/dreamboard-games/board-game-design-mcp/blob/main/tools.md).
 
 | Stage | Tools |
 |---|---|
@@ -203,3 +211,5 @@ Clients discover tools automatically on connect. Full argument reference: [`tool
 - **Workflow guides:** [MCP overview](https://dreamboard.games/mcp) · [Board games](https://dreamboard.games/mcp/board-game) · [Trading card games](https://dreamboard.games/mcp/trading-card-game) · [Deck-building](https://dreamboard.games/mcp/deck-building-game) · [Trick-taking](https://dreamboard.games/mcp/trick-taking-game) · [Automated playtesting](https://dreamboard.games/mcp/automated-playtesting) · [Claude Code](https://dreamboard.games/mcp/claude-code)
 - **Live demos & SDK:** [Play finished games](https://dreamboard.games/games) · [TypeScript SDK & reference games](https://github.com/dreamboard-games/dreamboard-sdk) · [`llms.txt`](https://dreamboard.games/llms.txt)
 - **Directories:** [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=games.dreamboard/studio) · [Glama](https://glama.ai/mcp/connectors/games.dreamboard/studio) · [TensorBlock MCP Index](https://www.tensorblock.co/mcp/servers/github-dreamboard-games-board-game-design-mcp-f89891e7)
+
+[![MCP Badge](https://lobehub.com/badge/mcp/dreamboard-games-board-game-design-mcp)](https://lobehub.com/mcp/dreamboard-games-board-game-design-mcp)

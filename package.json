@@ -1,5 +1,8 @@
 {
   "name": "board-game-design-mcp",
+  "displayName": "Dreamboard Studio — Board Game & Card Game Design MCP Server",
+  "description": "Design board games and card games in Dreamboard Studio. Preview editable cards in chat, export print-and-play PDFs and open a browser playtest table. Connect over Streamable HTTP with Dreamboard OAuth.",
+  "homepage": "https://dreamboard.games/mcp",
   "private": true,
   "version": "1.0.1",
   "type": "module",
