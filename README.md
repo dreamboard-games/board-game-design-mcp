@@ -109,7 +109,13 @@ Merge into `~/.gemini/settings.json`:
 ```
 
 #### Antigravity
-Add to `~/.gemini/config/mcp_config.json`:
+Install the plugin (adds both the remote MCP server and the Dreamboard tabletop design skill):
+
+```sh
+agy plugin install https://github.com/dreamboard-games/board-game-design-mcp
+```
+
+Or add only the remote server to `~/.gemini/config/mcp_config.json`:
 
 ```json
 {

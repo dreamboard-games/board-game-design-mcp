@@ -35,9 +35,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Validate client and Glama configuration
+      - name: Validate client, Antigravity plugin and Glama configuration
         run: |
           jq -e '.mcpServers.dreamboard | .type == "http" and .url == "https://api.dreamboard.games/mcp"' .mcp.json
+          jq -e '.mcpServers.dreamboard.url == "https://api.dreamboard.games/mcp"' mcp_config.json
+          jq -e '.name == "dreamboard" and .displayName == "Dreamboard" and (.version | length > 0) and (.description | length > 0) and .logo == "assets/icon.png" and (.suggestedPrompts | length == 3)' plugin.json
+          test -f assets/icon.png
+          test -f skills/dreamboard/SKILL.md
           jq -e '.maintainers | type == "array" and length > 0 and all(.[]; type == "string" and length > 0)' glama.json
 
       - name: Check local links, images, Dreamboard guides and the Glama connector
